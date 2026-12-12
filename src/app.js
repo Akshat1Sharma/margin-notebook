@@ -50,7 +50,41 @@ function conflictDialog(){dialog('Recovered versions',b=>{paragraph(b,'When two 
 function sourceDialog(){dialog('Source references',b=>{paragraph(b,'These are the exact source locations linked to this study page. Duplicate labels share a note only under the documented deduplication policy.');const table=dom('table');for(const s of getTopic().sources){let tr=dom('tr');tr.append(dom('td','',s.file),dom('td','',`p. ${s.page}${s.code?' · '+s.code:''}`),dom('td','',s.path.join(' › ')));table.append(tr)}b.append(table)})}
 function coverage(){dialog('Library provenance',b=>{paragraph(b,`${catalog.audit.occurrences.toLocaleString()} source occurrences · ${ids.length.toLocaleString()} unique pages · ${(ids.length*2).toLocaleString()} Notes + POC pages. Exact-label matching; contextual subtopics retain their parent.`);const t=dom('table');const header=dom('tr');header.append(dom('th','','Source PDF'),dom('th','','Extracted'));t.append(header);for(const [n,s] of Object.entries(catalog.audit.sources)){let tr=dom('tr');tr.append(dom('td','',n),dom('td','',String(s.entries)));t.append(tr)}b.append(t);const a=dom('a','','Download source coverage CSV');a.href='data/source-coverage.csv';a.download='source-coverage.csv';b.append(a)})}
 function symbolsDialog(){dialog('Architecture symbols',b=>{paragraph(b,'Original editable vector symbols for system-design diagrams. Tap a symbol to insert it, then drag it or resize using the blue corner handle. Use Image to insert other icon PNGs.');const grid=dom('div','symbolGrid');for(const n of Object.keys(symbols)){const x=button('',()=>{close();editor.placeSymbol(n)});x.innerHTML=symbolMarkup(n);x.append(dom('span','',n));grid.append(x)}b.append(grid);const a=dom('a','','Browse Excalidraw community libraries ↗');a.href='https://libraries.excalidraw.com/';a.target='_blank';a.rel='noopener noreferrer';b.append(a)})}
-function cloudDialog(){if(standalone){dialog('Google Drive',b=>{paragraph(b,'This is a portable offline review copy. For local autosave and Google Drive synchronization, deploy the application ZIP to GitHub Pages, then import your backup.');b.append(button('Download notebook backup',exportBackup,'primary'))});return}dialog('Google Drive',b=>{paragraph(b,'Connect your own Google account. Margin requests access only to files it creates or you authorize. Local notes remain on your device; connecting uploads your notebook to the selected Drive account.');let label=dom('label','','OAuth Web client ID');const input=dom('input');input.placeholder='…apps.googleusercontent.com';input.value=clientId;label.append(input);b.append(label);const line=dom('p','','Preparing Google sign-in…');b.append(line);const s=dom('div','stack');const connect=button('Connect / reconnect Google Drive',()=>{const v=input.value.trim();if(!v.endsWith('.apps.googleusercontent.com'))return toast('Enter a valid OAuth Web client ID');if(!confirm('Connect to your chosen Google account and upload this notebook’s saved data?'))return;clientId=v;meta('clientId',v);drive.clientId=v;try{drive.connect();close()}catch(e){toast(e.message)}},'primary');connect.disabled=true;s.append(connect,button('Sync now',()=>{if(!drive.ready())return toast('Reconnect Drive first.');close();drive.sync()}),button('Disconnect this session',()=>{drive.disconnect();close()}));b.append(s);drive.prepare().then(()=>{line.textContent='Ready. Use the same OAuth client and Google account on every device.';connect.disabled=false}).catch(e=>line.textContent='Google sign-in unavailable: '+e.message)})}
+function cloudDialog(){
+ if(standalone){dialog('Google Drive',b=>{paragraph(b,'This is a portable offline review copy. For local autosave and Google Drive synchronization, deploy the application ZIP to GitHub Pages, then import your backup.');b.append(button('Download notebook backup',exportBackup,'primary'))});return}
+ dialog('Google Drive',b=>{
+  paragraph(b,'Connect your own Google account. Margin requests access only to files it creates or you authorize. Local notes remain on your device; connecting uploads your notebook to the selected Drive account.');
+  let label=dom('label','','OAuth Web client ID');
+  const input=dom('input');
+  input.placeholder='…apps.googleusercontent.com';
+  input.value=clientId;
+  label.append(input);
+  b.append(label);
+  const line=dom('p','','Preparing Google sign-in…');
+  b.append(line);
+  const s=dom('div','stack');
+  const connect=button('Connect / reconnect Google Drive',()=>{
+   const v=input.value.trim();
+   if(!v.endsWith('.apps.googleusercontent.com'))return toast('Enter a valid OAuth Web client ID');
+   dialog('Confirm Google Drive connection',confirmation=>{
+    paragraph(confirmation,'This will authorize Google Drive and upload this notebook’s saved data to your account.');
+    confirmation.append(
+     button('Connect and upload',()=>{
+      clientId=v;
+      meta('clientId',v);
+      drive.clientId=v;
+      try{drive.connect();close()}catch(e){toast(e.message)}
+     },'primary'),
+     button('Cancel',close)
+    );
+   });
+  },'primary');
+  connect.disabled=true;
+  s.append(connect,button('Sync now',()=>{if(!drive.ready())return toast('Reconnect Drive first.');close();drive.sync()}),button('Disconnect this session',()=>{drive.disconnect();close()}));
+  b.append(s);
+  drive.prepare().then(()=>{line.textContent='Ready. Use the same OAuth client and Google account on every device.';connect.disabled=false}).catch(e=>line.textContent='Google sign-in unavailable: '+e.message);
+ });
+}
 function settings(){dialog('Notebook settings',b=>{paragraph(b,'Local-first storage with optional Drive synchronization. Never store your private backup inside the public GitHub repository.');const s=dom('div','stack');s.append(button(dark?'Switch to light interface':'Switch to dark interface',()=>{dark=!dark;document.body.classList.toggle('dark',dark);meta('dark',dark);close()}),button('Request persistent browser storage',async()=>{try{const ok=await navigator.storage?.persist?.();toast(ok?'Persistent storage granted. Still keep backups.':'Not granted or unsupported. Keep backups.')}catch{toast('Persistent storage unavailable')}}),button('Google Drive settings',cloudDialog),button('Download full backup',exportBackup),button('Clear every saved page in the entire library',async()=>{if(prompt('This clears Notes and POC pages across every subject. Type CLEAR ALL to continue.')!=='CLEAR ALL')return;await exportBackup();if(!confirm('Backup download started. Confirm you have safely saved it. Clear all saved pages?'))return;changeCounter++;for(const [id,p] of [...pages]){const v=revised({...fresh(),rev:p.rev,ancestors:p.ancestors});pages.set(id,v);persist(id,v)}close();renderPage();updateProgress();toast('Library cleared. A backup was downloaded.')},'danger'));b.append(s)})}
 async function imageFile(file){const at=key();try{await editor.image(file,()=>key()===at);toast('Image inserted. Drag or resize it with Select.')}catch(e){toast(e.message)}}
 function wire(){wireDev();const svg=$('drawing');editor=new InkEditor(svg,$('workspace'),{getPage:page,commit,changed:()=>{toolUI();renderFooter()}});
