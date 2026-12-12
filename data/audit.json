@@ -1,0 +1,71 @@
+{
+  "sources": {
+    "Core-and-Advanced-Java-Topic-Atlas.pdf": {
+      "pages": 113,
+      "entries": 2060,
+      "unique_pages": 2060
+    },
+    "spring_spring_boot_complete_topic_checklist.pdf": {
+      "pages": 67,
+      "entries": 1488,
+      "unique_pages": 1461
+    },
+    "Spring_and_Spring_Boot_Interview_Guide.pdf": {
+      "pages": 183,
+      "entries": 1173,
+      "unique_pages": 1173
+    },
+    "Software-Design-Patterns-by-Layer.pdf": {
+      "pages": 71,
+      "entries": 679,
+      "unique_pages": 679
+    },
+    "Software-Architecture-Topics.pdf": {
+      "pages": 19,
+      "entries": 431,
+      "unique_pages": 431
+    },
+    "AI-Full-Stack-Topics.pdf": {
+      "pages": 150,
+      "entries": 600,
+      "unique_pages": 600
+    },
+    "AI-Full-Stack-Roadmap.pdf": {
+      "pages": 157,
+      "entries": 600,
+      "unique_pages": 600
+    },
+    "System_Design_LLD_HLD_Theorems_Topic_Map.pdf": {
+      "pages": 119,
+      "entries": 3784,
+      "unique_pages": 3759
+    },
+    "Topic_Map_OneNote.pdf": {
+      "pages": 57,
+      "entries": 1474,
+      "unique_pages": 1474
+    },
+    "AWS_Learning_Topic_Checklist.pdf": {
+      "pages": 12,
+      "entries": 434,
+      "unique_pages": 434
+    },
+    "System_Design_Mastery_Roadmap-with-topics-list.pdf": {
+      "pages": 43,
+      "entries": 1010,
+      "unique_pages": 1010
+    }
+  },
+  "roots": {
+    "Java": 2060,
+    "Spring & Spring Boot": 2634,
+    "Software Architecture & Patterns": 679,
+    "AI Full Stack": 600,
+    "System Design": 5270,
+    "Data Structures & Algorithms": 879,
+    "AWS": 434
+  },
+  "occurrences": 13733,
+  "unique": 12556,
+  "policy": "Exact normalized title within technology; explicit subtopics also keyed by parent title. All source occurrences retained; no semantic fuzzy merging."
+}
